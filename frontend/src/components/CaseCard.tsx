@@ -6,6 +6,15 @@ type CaseCardProps = {
   status: string;
 };
 
+function formatLabel(value: string) {
+  const normalizedValue = value.replaceAll("_", " ");
+
+  return (
+    normalizedValue.charAt(0).toUpperCase() +
+    normalizedValue.slice(1)
+  );
+}
+
 function CaseCard({
   caseId,
   purpose,
@@ -29,7 +38,7 @@ function CaseCard({
       <dl className="case-card__details">
         <div>
           <dt>Purpose</dt>
-          <dd>{purpose}</dd>
+          <dd>{formatLabel(purpose)}</dd>
         </div>
 
         <div>
@@ -39,7 +48,7 @@ function CaseCard({
 
         <div>
           <dt>Status</dt>
-          <dd>{status}</dd>
+          <dd>{formatLabel(status)}</dd>
         </div>
       </dl>
     </article>
