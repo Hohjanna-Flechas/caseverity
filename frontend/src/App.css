@@ -81,21 +81,12 @@ h1 {
 }
 
 .section-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
   margin-bottom: 1.5rem;
 }
 
 .section-heading h2 {
   margin: 0;
   font-size: 1.75rem;
-}
-
-.case-count {
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 
 .case-card {

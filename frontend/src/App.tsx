@@ -54,7 +54,6 @@ function App() {
       setSubmittedApplication(application);
       setResult(response);
 
-      setResult(response);
     } catch (caughtError) {
       if (caughtError instanceof ApiError) {
         setError(
@@ -97,13 +96,9 @@ function App() {
         <section className="case-section">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Review queue</p>
-              <h2>Cases requiring review</h2>
+              <p className="eyebrow">Review result</p>
+              <h2>Latest submitted case</h2>
             </div>
-
-            <span className="case-count">
-              {result ? "1 case" : "0 cases"}
-            </span>
           </div>
 
           <button
