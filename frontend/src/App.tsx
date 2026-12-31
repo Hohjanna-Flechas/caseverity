@@ -11,18 +11,38 @@ import {
 import CaseCard from "./components/CaseCard";
 import SystemStatusCard from "./components/SystemStatusCard";
 
+type ConfirmedSubmission = {
+  application: CreditApplicationRequest;
+  response: SubmitApplicationResponse;
+  receivedAt: Date;
+};
+
+type ResubmitNotice = "duplicate" | "unexpected-success";
+
+function describeError(caughtError: unknown) {
+  if (caughtError instanceof ApiError) {
+    return `${caughtError.status}: ${caughtError.message}`;
+  }
+
+  return "Unable to connect to CaseVerity API.";
+}
+
 function App() {
-  const [result, setResult] =
-    useState<SubmitApplicationResponse | null>(null);
-  const [submittedApplication, setSubmittedApplication] =
-    useState<CreditApplicationRequest | null>(null);
+  const [confirmed, setConfirmed] =
+    useState<ConfirmedSubmission | null>(null);
+  const [notice, setNotice] = useState<ResubmitNotice | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pending, setPending] = useState<"new" | "resubmit" | null>(null);
+
+  const isPending = pending !== null;
+  const canResubmit =
+    confirmed?.response.review_case.status === "ready_for_review";
 
   async function handleSubmitApplication() {
-    setIsSubmitting(true);
+    setPending("new");
     setError(null);
-    setResult(null);
+    setNotice(null);
+    setConfirmed(null);
 
     const requestId = Date.now();
 
@@ -51,19 +71,51 @@ function App() {
     try {
       const response = await submitApplication(application);
 
-      setSubmittedApplication(application);
-      setResult(response);
-
-    } catch (caughtError) {
-      if (caughtError instanceof ApiError) {
+      // Only pair the submitted data with a matching, displayable result.
+      if (
+        response?.application_id !== application.application_id ||
+        typeof response.review_case?.case_id !== "string" ||
+        !response.review_case.case_id.trim() ||
+        typeof response.review_case.status !== "string" ||
+        !response.review_case.status.trim() ||
+        !["low", "medium", "high"].includes(response.risk_assessment?.risk_level)
+      ) {
         setError(
-          `${caughtError.status}: ${caughtError.message}`,
+          "Could not verify the submission. Check the original request before trying again.",
         );
+        return;
+      }
+
+      setConfirmed({ application, response, receivedAt: new Date() });
+    } catch (caughtError) {
+      setError(describeError(caughtError));
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function handleResubmitApplication() {
+    if (!confirmed) {
+      return;
+    }
+
+    setPending("resubmit");
+    setError(null);
+    setNotice(null);
+
+    try {
+      await submitApplication(confirmed.application);
+
+      // A duplicate should be rejected. Keep the original result.
+      setNotice("unexpected-success");
+    } catch (caughtError) {
+      if (caughtError instanceof ApiError && caughtError.status === 409) {
+        setNotice("duplicate");
       } else {
-        setError("Unable to connect to CaseVerity API.");
+        setError(describeError(caughtError));
       }
     } finally {
-      setIsSubmitting(false);
+      setPending(null);
     }
   }
 
@@ -86,7 +138,7 @@ function App() {
           <SystemStatusCard
             label="System status"
             value={
-              result
+              confirmed && !error
                 ? "API connection verified"
                 : "Frontend foundation ready"
             }
@@ -101,29 +153,71 @@ function App() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSubmitApplication}
-            disabled={isSubmitting}
-          >
-            {isSubmitting
-              ? "Submitting..."
-              : "Submit synthetic application"}
-          </button>
+          <p className="data-disclosure">
+            <strong>Synthetic data only.</strong> The risk assessment is a
+            mock example, not a real analysis.
+          </p>
+
+          <div className="actions">
+            <button
+              type="button"
+              className="button button--primary"
+              onClick={handleSubmitApplication}
+              disabled={isPending}
+            >
+              {pending === "new"
+                ? "Submitting..."
+                : "Submit synthetic application"}
+            </button>
+
+            {canResubmit && (
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={handleResubmitApplication}
+                disabled={isPending}
+              >
+                {pending === "resubmit"
+                  ? "Resubmitting..."
+                  : "Resubmit this application"}
+              </button>
+            )}
+          </div>
 
           {error && (
-            <p role="alert">
+            <p role="alert" className="error-message">
               {error}
             </p>
           )}
 
-          {result && submittedApplication && (
+          {/* Always mounted so screen readers announce new notices. */}
+          <div role="status" aria-label="Resubmission notice">
+            {notice === "duplicate" && confirmed && (
+              <p className="notice">
+                <strong>Already submitted.</strong> The case below is the
+                previously confirmed snapshot, received at{" "}
+                {confirmed.receivedAt.toLocaleTimeString()}. It has not been
+                rechecked.
+              </p>
+            )}
+
+            {notice === "unexpected-success" && (
+              <p className="notice notice--warning">
+                <strong>Warning: investigation needed.</strong> The
+                resubmission was accepted instead of being rejected as a
+                duplicate. The original confirmed result is still shown.
+                Report this before resubmitting again.
+              </p>
+            )}
+          </div>
+
+          {confirmed && (
             <CaseCard
-              caseId={result.review_case.case_id}
-              purpose={submittedApplication.credit_purpose}
-              requestedAmount={submittedApplication.requested_amount}
-              riskLevel={result.risk_assessment.risk_level}
-              status={result.review_case.status}
+              caseId={confirmed.response.review_case.case_id}
+              purpose={confirmed.application.credit_purpose}
+              requestedAmount={confirmed.application.requested_amount}
+              riskLevel={confirmed.response.risk_assessment.risk_level}
+              status={confirmed.response.review_case.status}
             />
           )}
         </section>
