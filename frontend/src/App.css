@@ -4,7 +4,7 @@
 
 .app-shell {
   min-height: 100vh;
-  padding: 4rem 2rem;
+  padding: 2rem;
 }
 
 .dashboard {
@@ -17,7 +17,7 @@
   justify-content: space-between;
   align-items: flex-end;
   gap: 2rem;
-  padding-bottom: 3rem;
+  padding-bottom: 2rem;
   border-bottom: 1px solid #d1d5db;
 }
 
@@ -77,11 +77,11 @@ h1 {
 }
 
 .case-section {
-  padding-top: 3rem;
+  padding-top: 2rem;
 }
 
 .section-heading {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 .section-heading h2 {
@@ -128,7 +128,7 @@ h1 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.5rem;
-  margin: 2rem 0 0;
+  margin: 1.25rem 0 0;
 }
 
 .case-card__details div {
@@ -146,6 +146,78 @@ h1 {
   font-weight: 600;
 }
 
+.data-disclosure {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid #111827;
+  border-radius: 0.875rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button--primary {
+  background: #111827;
+  color: #ffffff;
+}
+
+.button--primary:hover:enabled {
+  background: #374151;
+}
+
+.button--secondary {
+  background: #ffffff;
+  color: #111827;
+}
+
+.button--secondary:hover:enabled {
+  background: #f3f4f6;
+}
+
+.button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.error-message,
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid #d1d5db;
+  border-left: 4px solid #111827;
+  border-radius: 0.5rem;
+  background: #f9fafb;
+  color: #111827;
+  line-height: 1.5;
+}
+
+.error-message {
+  border-left-color: #b91c1c;
+}
+
+.notice--warning {
+  border-left-color: #b45309;
+  background: #fffbeb;
+}
+
 @media (max-width: 720px) {
   .app-shell {
     padding: 2rem 1rem;
@@ -158,6 +230,10 @@ h1 {
 
   .status-card {
     width: 100%;
+  }
+
+  .actions {
+    flex-direction: column;
   }
 
   .case-card__details {
